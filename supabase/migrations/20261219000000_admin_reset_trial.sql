@@ -16,7 +16,7 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
-  v_actor UUID;
+  v_actor UUID := auth.uid();
   v_sub public.subscriptions;
   v_now TIMESTAMPTZ := pg_catalog.now();
   v_reason TEXT := pg_catalog.left(
@@ -24,7 +24,7 @@ DECLARE
     500
   );
 BEGIN
-  v_actor := public.zc_require_admin();
+  PERFORM public.zc_require_admin(false);
 
   IF p_user_id IS NULL OR NOT EXISTS (SELECT 1 FROM auth.users u WHERE u.id = p_user_id) THEN
     RAISE EXCEPTION 'user_not_found' USING ERRCODE = 'P0002';
@@ -61,11 +61,12 @@ BEGIN
     RETURNING * INTO v_sub;
   END IF;
 
-  INSERT INTO public.admin_audit_log (actor_id, action, target_user_id, metadata)
+  INSERT INTO public.admin_audit_log (actor_id, action, target_type, target_id, metadata)
   VALUES (
     v_actor,
     'subscription.trial_reset',
-    p_user_id,
+    'user',
+    p_user_id::text,
     pg_catalog.jsonb_build_object('reason', v_reason)
   );
 
