@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Mail, Lock, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, ArrowRight, Eye, EyeOff, LogOut } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
 import { useAuth } from '@/contexts/AuthContext';
 import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
@@ -11,9 +11,12 @@ export default function SignInPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { signIn, configured } = useAuth();
+  const { signIn, signOut, user, profile, configured } = useAuth();
   const navigate = useNavigate();
   const notice = (useLocation().state as { message?: string } | null)?.message;
+
+  const continueTarget = !profile?.full_name || !profile.full_name.trim() ? '/profile' : '/plans';
+  const continueLabel = continueTarget === '/profile' ? 'Continue profile setup' : 'Choose a plan';
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -39,6 +42,37 @@ export default function SignInPage() {
       <p className="text-sm text-center mb-6" style={{ color: 'var(--color-text-muted)' }}>
         Sign in to access your secure health records
       </p>
+
+      {user && (
+        <div
+          className="mb-5 p-3.5 rounded-xl border flex flex-col gap-2.5"
+          style={{
+            backgroundColor: 'var(--color-mint-lighter)',
+            borderColor: 'var(--color-border)',
+          }}
+        >
+          <p className="text-xs" style={{ color: 'var(--color-teal-deep)' }}>
+            Signed in as <strong>{user.email}</strong>. Continue your setup or sign out to switch accounts.
+          </p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => navigate(continueTarget)}
+              className="btn btn-primary btn-sm flex-1 font-medium"
+            >
+              {continueLabel}
+            </button>
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              className="btn btn-outline btn-sm font-medium inline-flex items-center gap-1"
+            >
+              <LogOut size={14} />
+              Sign out
+            </button>
+          </div>
+        </div>
+      )}
 
       {!configured && (
         <div className="mb-4 p-3 rounded-lg text-xs" style={{ backgroundColor: 'var(--color-info-light)', color: 'var(--color-info)' }}>

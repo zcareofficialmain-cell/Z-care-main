@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, Navigate } from 'react-router-dom';
-import { Check, ArrowRight, Star, Clock, ShieldCheck } from 'lucide-react';
+import { Check, ArrowRight, Star, Clock, ShieldCheck, LogOut } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
 import LoadingScreen from '@/components/ui/LoadingScreen';
 import { PLANS, membershipState, planById, type MembershipState } from '@/lib/plans';
@@ -17,7 +17,7 @@ export default function PlansPage() {
   const [selectedPlan, setSelectedPlan] = useState<PlanId>('yearly');
   const [loading, setLoading] = useState(false);
   const [membership, setMembership] = useState<MembershipState | null>(null);
-  const { user, profile, hasAccess, refreshMembership, loading: authLoading, onboardingLoading, isDemoUser, adminRole } = useAuth();
+  const { user, profile, hasAccess, refreshMembership, signOut, loading: authLoading, onboardingLoading, isDemoUser, adminRole } = useAuth();
   const navigate = useNavigate();
   const { showToast } = useToast();
 
@@ -205,6 +205,22 @@ export default function PlansPage() {
               </Link>
             </div>
           )}
+          <div className="mb-3 flex items-center justify-center gap-1.5 flex-wrap" style={{ color: 'var(--color-text-muted)' }}>
+            <span>Signed in as <strong>{user.email}</strong></span>
+            <span>·</span>
+            <button
+              type="button"
+              onClick={async () => {
+                await signOut();
+                navigate('/signin', { replace: true });
+              }}
+              className="inline-flex items-center gap-1 font-medium hover:underline"
+              style={{ color: 'var(--color-emerald-primary)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+            >
+              <LogOut size={12} />
+              Sign out / Switch account
+            </button>
+          </div>
           <p>
             By continuing, you agree to ZCare&apos;s{' '}
             <Link to="/terms" className="underline hover:text-[var(--color-teal-deep)]">Terms</Link> and{' '}

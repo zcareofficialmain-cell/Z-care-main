@@ -11,15 +11,9 @@ export default function AuthLayout() {
     if (!isDemoUser && adminRole !== null) {
       return <Navigate to="/admin" replace />;
     }
-    if (!isDemoUser) {
-      if (!profile?.full_name || !profile.full_name.trim()) {
-        return <Navigate to="/profile" replace />;
-      }
-      if (!hasAccess) {
-        return <Navigate to="/plans" replace />;
-      }
+    if (isDemoUser || (profile?.full_name?.trim() && hasAccess)) {
+      return <Navigate to="/dashboard" replace />;
     }
-    return <Navigate to="/dashboard" replace />;
   }
 
   return (

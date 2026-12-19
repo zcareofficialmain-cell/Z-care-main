@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
-import { User, ArrowRight } from 'lucide-react';
+import { User, ArrowRight, LogOut } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
 import LoadingScreen from '@/components/ui/LoadingScreen';
 import { useAuth } from '@/contexts/AuthContext';
@@ -12,7 +12,7 @@ const genderOptions = ['Male', 'Female', 'Non-binary', 'Prefer not to say'];
 const languageOptions = ['English', 'Hindi', 'Tamil', 'Telugu', 'Kannada', 'Malayalam', 'Bengali', 'Marathi', 'Gujarati', 'Urdu'];
 
 export default function ProfilePage() {
-  const { user, profile, refreshProfile, loading: authLoading, onboardingLoading } = useAuth();
+  const { user, profile, refreshProfile, signOut, loading: authLoading, onboardingLoading } = useAuth();
   const navigate = useNavigate();
   const { showToast } = useToast();
 
@@ -194,6 +194,23 @@ export default function ProfilePage() {
             )}
           </button>
         </form>
+
+        <div className="text-xs text-center mt-4 flex items-center justify-center gap-1.5 flex-wrap" style={{ color: 'var(--color-text-muted)' }}>
+          <span>Signed in as <strong>{user.email}</strong></span>
+          <span>·</span>
+          <button
+            type="button"
+            onClick={async () => {
+              await signOut();
+              navigate('/signin', { replace: true });
+            }}
+            className="inline-flex items-center gap-1 font-medium hover:underline"
+            style={{ color: 'var(--color-emerald-primary)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+          >
+            <LogOut size={12} />
+            Sign out / Switch account
+          </button>
+        </div>
       </div>
     </div>
   );
