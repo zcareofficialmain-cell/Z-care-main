@@ -157,5 +157,6 @@ const ACTION_LABELS: Record<string, string> = {
   'role.super_admin_transferred': 'Super Admin transferred',
   'system.expire_lapsed': 'Marked lapsed subscriptions expired',
   'subscription.trial_reset': 'Granted / reset 24h free trial',
+  'subscription.free_access_granted': 'Granted free lifetime access',
 };
 export const actionLabel = (action: string) => ACTION_LABELS[action] ?? action;

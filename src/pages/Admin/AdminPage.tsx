@@ -249,8 +249,8 @@ function UserDetailModal({ userId, isSuper, myId, onClose, onChanged }: { userId
   const applyTrialReset = async () => {
     setSaving(true);
     try {
-      await adminApi.resetFreeTrial(userId, 'Admin granted / reset 24h free trial');
-      showToast('success', '24-hour free trial activated for this account.');
+      await adminApi.resetFreeTrial(userId, 'Admin granted free lifetime access');
+      showToast('success', 'Free lifetime access activated for this account.');
       load();
       onChanged();
     } catch (e) {
@@ -290,7 +290,7 @@ function UserDetailModal({ userId, isSuper, myId, onClose, onChanged }: { userId
                 disabled={saving}
                 onClick={() => setConfirmTrial(true)}
               >
-                <Hourglass size={14} /> Grant / Reset 24h Trial
+                <Hourglass size={14} /> Grant Free Access
               </button>
             </div>
             {detail.subscriptions.length === 0 ? <p style={{ color: 'var(--color-text-muted)' }}>No memberships yet.</p> : (
@@ -335,9 +335,9 @@ function UserDetailModal({ userId, isSuper, myId, onClose, onChanged }: { userId
         onConfirm={applyTrialReset}
         loading={saving}
         variant="warning"
-        title="Grant or reset 24-hour free trial?"
-        message="This will activate a 24-hour free trial for this user starting now (and expire any other active plan). This action is recorded in the audit log."
-        confirmLabel="Grant 24h Trial"
+        title="Grant free lifetime access?"
+        message="This will activate free unlimited access for this user (and expire any other active plan). This action is recorded in the audit log."
+        confirmLabel="Grant Free Access"
       />
       <ConfirmDialog
         isOpen={confirm !== null}

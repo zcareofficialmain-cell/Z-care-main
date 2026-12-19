@@ -20,7 +20,7 @@ DECLARE
   v_sub public.subscriptions;
   v_now TIMESTAMPTZ := pg_catalog.now();
   v_reason TEXT := pg_catalog.left(
-    COALESCE(NULLIF(pg_catalog.btrim(p_reason), ''), 'Admin trial grant/reset'),
+    COALESCE(NULLIF(pg_catalog.btrim(p_reason), ''), 'Admin granted free access'),
     500
   );
 BEGIN
@@ -46,7 +46,7 @@ BEGIN
       currency = 'INR',
       provider_reference = NULL,
       period_start = v_now,
-      period_end = v_now + INTERVAL '24 hours'
+      period_end = v_now + INTERVAL '100 years'
   WHERE s.user_id = p_user_id
     AND s.plan = 'trial'
   RETURNING * INTO v_sub;
@@ -56,7 +56,7 @@ BEGIN
       user_id, plan, status, amount, currency, period_start, period_end
     )
     VALUES (
-      p_user_id, 'trial', 'trial', 0, 'INR', v_now, v_now + INTERVAL '24 hours'
+      p_user_id, 'trial', 'trial', 0, 'INR', v_now, v_now + INTERVAL '100 years'
     )
     RETURNING * INTO v_sub;
   END IF;
@@ -64,7 +64,7 @@ BEGIN
   INSERT INTO public.admin_audit_log (actor_id, action, target_type, target_id, metadata)
   VALUES (
     v_actor,
-    'subscription.trial_reset',
+    'subscription.free_access_granted',
     'user',
     p_user_id::text,
     pg_catalog.jsonb_build_object('reason', v_reason)
