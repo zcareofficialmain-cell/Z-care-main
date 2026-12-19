@@ -220,6 +220,7 @@ function UserDetailModal({ userId, isSuper, myId, onClose, onChanged }: { userId
   const [error, setError] = useState('');
   const [reason, setReason] = useState('');
   const [confirm, setConfirm] = useState<AccountStatus | null>(null);
+  const [confirmTrial, setConfirmTrial] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(() => {
@@ -245,6 +246,21 @@ function UserDetailModal({ userId, isSuper, myId, onClose, onChanged }: { userId
     }
   };
 
+  const applyTrialReset = async () => {
+    setSaving(true);
+    try {
+      await adminApi.resetFreeTrial(userId, 'Admin granted / reset 24h free trial');
+      showToast('success', '24-hour free trial activated for this account.');
+      load();
+      onChanged();
+    } catch (e) {
+      showToast('error', (e as Error).message);
+    } finally {
+      setSaving(false);
+      setConfirmTrial(false);
+    }
+  };
+
   return (
     <Modal isOpen onClose={onClose} title="Account details" size="lg">
       {error && <ErrorNote message={error} />}
@@ -266,7 +282,17 @@ function UserDetailModal({ userId, isSuper, myId, onClose, onChanged }: { userId
           </div>
 
           <div>
-            <h3 className="font-semibold mb-2">Membership history</h3>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <h3 className="font-semibold">Membership history</h3>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                disabled={saving}
+                onClick={() => setConfirmTrial(true)}
+              >
+                <Hourglass size={14} /> Grant / Reset 24h Trial
+              </button>
+            </div>
             {detail.subscriptions.length === 0 ? <p style={{ color: 'var(--color-text-muted)' }}>No memberships yet.</p> : (
               <ul className="flex flex-col">
                 {detail.subscriptions.map(s => (
@@ -303,6 +329,16 @@ function UserDetailModal({ userId, isSuper, myId, onClose, onChanged }: { userId
           </div>
         </div>
       )}
+      <ConfirmDialog
+        isOpen={confirmTrial}
+        onClose={() => setConfirmTrial(false)}
+        onConfirm={applyTrialReset}
+        loading={saving}
+        variant="warning"
+        title="Grant or reset 24-hour free trial?"
+        message="This will activate a 24-hour free trial for this user starting now (and expire any other active plan). This action is recorded in the audit log."
+        confirmLabel="Grant 24h Trial"
+      />
       <ConfirmDialog
         isOpen={confirm !== null}
         onClose={() => setConfirm(null)}

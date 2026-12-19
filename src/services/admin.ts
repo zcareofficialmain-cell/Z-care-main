@@ -143,6 +143,8 @@ export const adminApi = {
   auditLog: (limit: number, offset: number) => call<AuditEntry[]>('admin_audit_log', { p_limit: limit, p_offset: offset }),
   systemInfo: () => call<SystemInfo>('admin_system_info'),
   expireLapsed: () => call<number>('admin_expire_lapsed_subscriptions'),
+  resetFreeTrial: (userId: string, reason?: string) =>
+    call<unknown>('admin_reset_free_trial', { p_user_id: userId, p_reason: reason?.trim() || null }),
 };
 
 const ACTION_LABELS: Record<string, string> = {
@@ -154,5 +156,6 @@ const ACTION_LABELS: Record<string, string> = {
   'role.super_admin_bootstrapped': 'Super Admin assigned (setup)',
   'role.super_admin_transferred': 'Super Admin transferred',
   'system.expire_lapsed': 'Marked lapsed subscriptions expired',
+  'subscription.trial_reset': 'Granted / reset 24h free trial',
 };
 export const actionLabel = (action: string) => ACTION_LABELS[action] ?? action;
